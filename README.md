@@ -1,118 +1,82 @@
-# Tetris MiniRISC Project
+<div align="center">
 
-Ce projet est une implémentation du célèbre jeu Tetris, conçue spécifiquement pour fonctionner sur une architecture MiniRISC en utilisant le langage de programmation C. Il s'agit d'un projet académique ou d'apprentissage visant à comprendre et développer des applications pour des architectures RISC (« Reduced Instruction Set Computer ») et tester leur compatibilité avec l'émulateur Harvey.
+# 🎮 Tetris MiniRISC
 
----
+**Un Tetris complet en C, bare-metal, pour l'architecture MiniRISC (RISC-V 32 bits), exécuté dans l'émulateur Harvey.**
 
-## Prérequis
+*A bare-metal Tetris written in C for the MiniRISC (RV32) architecture, running in the Harvey emulator.*
 
-Avant de commencer, assurez-vous de disposer des éléments suivants :
+![C](https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white)
+![RISC-V](https://img.shields.io/badge/RISC--V-283272?style=for-the-badge&logo=riscv&logoColor=white)
+![FreeRTOS](https://img.shields.io/badge/FreeRTOS-0D1117?style=for-the-badge)
+![Bare metal](https://img.shields.io/badge/bare--metal-F59E0B?style=for-the-badge)
 
-- **Langage C** : Une base solide en langage C est nécessaire pour comprendre et modifier le projet.
-- **MiniRISC** : Une architecture RISC simplifiée qui est simulée via un émulateur.
-- **Émulateur Harvey** : Outil requis pour exécuter et tester le programme sur un environnement simulé.
-
-### Installation de l'émulateur Harvey
-
-1. **Cloner le répertoire Harvey** :
-   ```bash
-   git clone https://github.com/<organisation>/harvey.git
-   ```
-
-2. **Compiler l'émulateur** :
-   ```bash
-   cd harvey
-   make
-   ```
-
-3. **Vérifier l'installation** :
-   Exécutez une commande de test comme :
-   ```bash
-   ./harvey -help
-   ```
+</div>
 
 ---
 
-## Structure du Projet
+## 📌 Présentation
 
-Le projet est organisé comme suit :
+Projet académique de programmation embarquée : le jeu tourne directement sur un processeur **MiniRISC**
+simulé, sans système d'exploitation. L'affichage passe par un **framebuffer vidéo** et les entrées clavier
+par des **interruptions matérielles**.
 
-```plaintext
+## ✨ Fonctionnalités
+
+- 🧱 Logique Tetris complète : chute des pièces, rotation, collisions, placement
+- 🧹 Suppression des lignes complètes et **score**
+- 🖥️ Rendu dans le framebuffer (grille, pièce courante, plateau figé)
+- ⌨️ Gestion du clavier et de la vidéo par **interruptions**
+- 🔌 Couche de support : UART, `xprintf`, appels système et intégration **FreeRTOS**
+
+## ⌨️ Commandes
+
+| Touche | Action |
+|:--:|:--|
+| ⬅️ / ➡️ | Déplacer la pièce |
+| ⬇️ | Descente rapide |
+| `Espace` | Rotation |
+| `Q` | Quitter |
+
+## 📂 Structure du projet
+
+```text
 .
-├── FreeRTOS           # Source et configurations liées à FreeRTOS
-├── minirisc           # Fichiers liés à l'architecture MiniRISC
-├── support            # Bibliothèques de support
-├── xprintf            # Utilitaires pour l'affichage et le débogage
-├── .gitattributes     # Configuration des attributs Git
-├── Makefile           # Script pour compiler le projet
-├── README.md          # Documentation du projet
-└── main.c             # Code source principal du projet
+├── main.c        # logique du jeu, rendu et gestion des interruptions
+├── minirisc/     # plateforme MiniRISC : init, linker script, définitions Harvey
+├── support/      # UART, appels système, support FreeRTOS
+├── xprintf/      # printf léger pour l'embarqué
+├── FreeRTOS/     # noyau FreeRTOS (portage GCC / Mini-RISC)
+└── Makefile
 ```
 
-### Description des fichiers principaux
+## 🚀 Compilation et exécution
 
-- **FreeRTOS** : Contient les fichiers nécessaires pour l'intégration de FreeRTOS dans le projet.
-- **minirisc** : Regroupe les fichiers spécifiques à l'architecture MiniRISC.
-- **support** : Fournit des fonctions utilitaires pour le projet.
-- **xprintf** : Implémente des fonctions d'affichage formatées.
-- **main.c** : Contient le code source principal du jeu Tetris, incluant la logique des pièces, la gestion du tableau de jeu et l'affichage.
-- **Makefile** : Simplifie la compilation en une seule commande.
+### Prérequis
 
----
+- la toolchain croisée **`riscv32-MINIRISC-elf-gcc`**
+- l'émulateur **Harvey** dans le `PATH`
 
-## Compilation et Exécution
+### Commandes
 
-1. **Compilation** :
-   Assurez-vous d'être dans le répertoire racine du projet, puis exécutez :
-   ```bash
-   make
-   make exec
-   ```
+```bash
+make          # compile build/esw.elf, build/esw.bin et build/esw.lss
+make exec     # lance le jeu : harvey --insn=minirisc build/esw.bin
+make clean    # nettoie le dossier build/
+```
 
-2. **Exécution avec Harvey** :
-   L'émulateur Harvey exécutera le projet comme suit :
-   ```bash
-   ./harvey -run ./tetris.bin
-   ```
+Débogage avec GDB : `make gdb1` (lance Harvey en mode GDB) puis `make gdb2` dans un second terminal.
 
-3. **Nettoyage** :
-   Pour supprimer les fichiers compilés :
-   ```bash
-   make clean
-   ```
+## 👥 Équipe
 
----
+| Membre | Rôle |
+|:--|:--|
+| **Shakib Youssef** | Logique du jeu Tetris et fonctions principales |
+| **Ali Mantach** | Gestion du projet et intégration MiniRISC |
+| **Mohamad Makke** | Bibliothèques de support et optimisation pour Harvey |
 
-## Fonctionnalités
+## 🔭 Pistes d'amélioration
 
-- **Logique Tetris Complète** :
-  - Gestion des pièces en chute.
-  - Rotation et placement.
-  - Suppression des lignes complètes.
-- **Compatible MiniRISC** :
-  - Fonctionne de manière optimale sur une architecture MiniRISC.
-- **Support Harvey** :
-  - Testé et exécuté sur l'émulateur Harvey.
-
----
-
-## Collaborateurs
-
-- **Ali Mantach** : Responsable de la gestion du projet et de l'intégration du système MiniRISC.
-- **Shakib Youssef** : Développement de la logique du jeu Tetris et des fonctions principales.
-- **Mohamad Makke** : Implémentation des bibliothèques de support et optimisation pour l'émulateur Harvey.
-
----
-
-## Améliorations futures
-
-- Ajout d'un mode multijoueur.
-- Interface graphique plus riche.
-- Optimisation pour d'autres architectures.
-
----
-
-## Support
-
-Si vous avez des questions ou des problèmes, n'hésitez pas à ouvrir une issue dans le dépôt GitHub.
-
+- [ ] Aperçu de la pièce suivante et niveaux de vitesse
+- [ ] Découpage du jeu en tâches FreeRTOS (rendu / entrées / logique)
+- [ ] Mode deux joueurs
